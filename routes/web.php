@@ -9,3 +9,5 @@ Route::get('/', function () {
 Route::get('/admin', function () {
     return redirect()->route('filament.admin.pages.dashboard');
 })->name('admin.dashboard');
+
+require __DIR__ . '/filament-admin.php';
