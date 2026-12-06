@@ -9,7 +9,8 @@ class MerchantProduct extends Model
 {
     protected $fillable = [
         'merchant_id', 'store_product_id', 'quantity',
-        'custom_price', 'custom_ok_price', 'custom_discount', 'margin_percent'
+        'custom_price', 'custom_ok_price', 'custom_discount', 'margin_percent',
+        'source_type',
     ];
 
     protected $casts = [
@@ -18,6 +19,7 @@ class MerchantProduct extends Model
         'custom_discount' => 'integer',
         'margin_percent' => 'decimal:2',
         'quantity' => 'integer',
+        'source_type' => 'string',
     ];
 
     public function merchant(): BelongsTo

@@ -30,9 +30,9 @@ class Product extends Model
         return $this->hasMany(StoreProduct::class);
     }
 
-    public function stores(): BelongsToMany
+    public function referenceStores(): BelongsToMany
     {
-        return $this->belongsToMany(Store::class, 'store_products')
+        return $this->belongsToMany(ReferenceStore::class, 'store_products')
             ->withPivot('price', 'ok_price', 'discount_percent', 'quantity', 'supply_status', 'max_order_limit', 'cost_price', 'vat_rate', 'last_synced_at')
             ->withTimestamps();
     }

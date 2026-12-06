@@ -13,11 +13,11 @@ class MerchantProductController extends Controller
     public function index(Request $request, $merchantId): JsonResponse
     {
         $query = MerchantProduct::where('merchant_id', $merchantId)
-            ->with(['storeProduct.product', 'storeProduct.store']);
+            ->with(['storeProduct.product', 'storeProduct.referenceStore']);
 
-        if ($request->has('store_id')) {
+        if ($request->has('reference_store_id')) {
             $query->whereHas('storeProduct', function ($q) use ($request) {
-                $q->where('store_id', $request->store_id);
+                $q->where('reference_store_id', $request->reference_store_id);
             });
         }
 
@@ -27,7 +27,7 @@ class MerchantProductController extends Controller
 
     public function show($merchantId, MerchantProduct $product): JsonResponse
     {
-        $product->load(['storeProduct.product', 'storeProduct.store', 'merchant']);
+        $product->load(['storeProduct.product', 'storeProduct.referenceStore', 'merchant']);
         return response()->json($product);
     }
 

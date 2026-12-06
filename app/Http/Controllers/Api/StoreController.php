@@ -3,10 +3,11 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-use App\Models\Store;
+use App\Models\ReferenceStore;
 use App\Models\Category;
 use App\Jobs\SyncCategoryProducts;
 use App\Jobs\SyncAllStoresProducts;
+use App\Jobs\SyncStoreProducts;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
 
@@ -14,11 +15,11 @@ class StoreController extends Controller
 {
     public function index(): JsonResponse
     {
-        $stores = Store::active()->withCount('products')->get();
+        $stores = ReferenceStore::query()->where('is_active', true)->withCount('products')->get();
         return response()->json($stores);
     }
 
-    public function show(Store $store): JsonResponse
+    public function show(ReferenceStore $store): JsonResponse
     {
         $store->load(['products.product']);
         return response()->json($store);
@@ -28,43 +29,45 @@ class StoreController extends Controller
     {
         $request->validate([
             'name' => 'required|string|max:255',
-            'code' => 'required|string|unique:stores,code',
+            'code' => 'required|string|unique:reference_stores,code',
             'url' => 'nullable|url|max:500',
+            'type' => 'sometimes|string|in:okala,afagh_koroush,custom',
             'meta' => 'nullable|array',
             'is_active' => 'nullable|boolean',
         ]);
 
-        $store = Store::create($request->only([
-            'name', 'code', 'url', 'meta', 'is_active'
+        $store = ReferenceStore::create($request->only([
+            'name', 'code', 'url', 'type', 'meta', 'is_active'
         ]));
 
         return response()->json($store, 201);
     }
 
-    public function update(Request $request, Store $store): JsonResponse
+    public function update(Request $request, ReferenceStore $store): JsonResponse
     {
         $request->validate([
             'name' => 'sometimes|string|max:255',
-            'code' => 'sometimes|string|unique:stores,code,' . $store->id,
+            'code' => 'sometimes|string|unique:reference_stores,code,' . $store->id,
             'url' => 'nullable|url|max:500',
+            'type' => 'sometimes|string|in:okala,afagh_koroush,custom',
             'meta' => 'nullable|array',
             'is_active' => 'nullable|boolean',
         ]);
 
         $store->update($request->only([
-            'name', 'code', 'url', 'meta', 'is_active'
+            'name', 'code', 'url', 'type', 'meta', 'is_active'
         ]));
 
         return response()->json($store);
     }
 
-    public function destroy(Store $store): JsonResponse
+    public function destroy(ReferenceStore $store): JsonResponse
     {
         $store->delete();
-        return response()->json(['message' => 'Store deleted']);
+        return response()->json(['message' => 'Reference store deleted']);
     }
 
-    public function syncProducts(Request $request, Store $store): JsonResponse
+    public function syncProducts(Request $request, ReferenceStore $store): JsonResponse
     {
         $categories = Category::where('level', 2)->get();
 
@@ -76,7 +79,7 @@ class StoreController extends Controller
 
         return response()->json([
             'message' => 'Sync jobs dispatched',
-            'store_id' => $store->id,
+            'reference_store_id' => $store->id,
             'categories_count' => $categories->count()
         ]);
     }
@@ -90,10 +93,10 @@ class StoreController extends Controller
         ]);
     }
 
-    public function productsCount(Store $store): JsonResponse
+    public function productsCount(ReferenceStore $store): JsonResponse
     {
         return response()->json([
-            'store_id' => $store->id,
+            'reference_store_id' => $store->id,
             'count' => $store->products()->count()
         ]);
     }

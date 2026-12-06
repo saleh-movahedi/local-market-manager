@@ -12,15 +12,15 @@ class ProductController extends Controller
 {
     public function index(Request $request): JsonResponse
     {
-        $query = Product::with(['storeProducts.store']);
+        $query = Product::with(['storeProducts.referenceStore']);
 
         if ($request->has('search')) {
             $query->where('name', 'like', '%' . $request->search . '%');
         }
 
-        if ($request->has('store_id')) {
+        if ($request->has('reference_store_id')) {
             $query->whereHas('storeProducts', function ($q) use ($request) {
-                $q->where('store_id', $request->store_id);
+                $q->where('reference_store_id', $request->reference_store_id);
             });
         }
 
@@ -30,13 +30,13 @@ class ProductController extends Controller
 
     public function show(Product $product): JsonResponse
     {
-        $product->load(['storeProducts.store']);
+        $product->load(['storeProducts.referenceStore']);
         return response()->json($product);
     }
 
-    public function showInStore(Request $request, $storeId, Product $product): JsonResponse
+    public function showInStore(Request $request, $referenceStoreId, Product $product): JsonResponse
     {
-        $storeProduct = StoreProduct::where('store_id', $storeId)
+        $storeProduct = StoreProduct::where('reference_store_id', $referenceStoreId)
             ->where('product_id', $product->id)
             ->with('product')
             ->firstOrFail();

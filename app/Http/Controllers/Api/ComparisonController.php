@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-use App\Models\Store;
+use App\Models\ReferenceStore;
 use App\Models\StoreProduct;
 use App\Models\Product;
 use Illuminate\Http\Request;
@@ -13,13 +13,13 @@ class ComparisonController extends Controller
 {
     public function compare(Request $request): JsonResponse
     {
-        $store1Id = $request->get('store1', 51628);
-        $store2Id = $request->get('store2', 6997);
+        $store1Code = $request->get('store1', '51628');
+        $store2Code = $request->get('store2', '6997');
 
-        $store1 = Store::where('code', $store1Id)->firstOrFail();
-        $store2 = Store::where('code', $store2Id)->firstOrFail();
+        $store1 = ReferenceStore::where('code', $store1Code)->firstOrFail();
+        $store2 = ReferenceStore::where('code', $store2Code)->firstOrFail();
 
-        $products = StoreProduct::select(
+        $products = \App\Models\StoreProduct::select(
                 'p.id', 'p.name', 'p.image_url',
                 'sp1.price as price1', 'sp1.ok_price as ok_price1', 'sp1.discount_percent as discount1',
                 'sp1.quantity as qty1', 'sp1.supply_status as status1',
@@ -29,11 +29,11 @@ class ComparisonController extends Controller
             ->join('products as p', 'p.id', '=', 'store_products.product_id')
             ->leftJoin('store_products as sp1', function($q) use ($store1) {
                 $q->on('sp1.product_id', '=', 'p.id')
-                  ->where('sp1.store_id', $store1->id);
+                  ->where('sp1.reference_store_id', $store1->id);
             })
             ->leftJoin('store_products as sp2', function($q) use ($store2) {
                 $q->on('sp2.product_id', '=', 'p.id')
-                  ->where('sp2.store_id', $store2->id);
+                  ->where('sp2.reference_store_id', $store2->id);
             })
             ->where(function($q) {
                 $q->whereNotNull('sp1.id')->orWhereNotNull('sp2.id');

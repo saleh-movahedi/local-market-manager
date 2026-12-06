@@ -2,7 +2,7 @@
 
 namespace App\Jobs;
 
-use App\Models\Store;
+use App\Models\ReferenceStore;
 use App\Models\Category;
 use App\Jobs\SyncCategoryProducts;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -18,20 +18,20 @@ class SyncAllStoresProducts implements ShouldQueue
 
     public function handle(): void
     {
-        $stores = Store::active()->get();
+        $referenceStores = ReferenceStore::active()->get();
 
-        foreach ($stores as $store) {
+        foreach ($referenceStores as $referenceStore) {
             $categories = Category::where('level', 2)->get(); // زیرمجموعه‌ها
 
             foreach ($categories as $category) {
-                SyncCategoryProducts::dispatch($store->id, $category->id)
+                SyncCategoryProducts::dispatch($referenceStore->id, $category->id)
                     ->onQueue('sync')
                     ->delay(now()->addSeconds(rand(1, 30))); // Stagger requests
             }
         }
 
-        Log::info("Dispatched sync jobs for all stores", [
-            'stores_count' => $stores->count(),
+        Log::info("Dispatched sync jobs for all reference stores", [
+            'stores_count' => $referenceStores->count(),
             'categories_count' => Category::where('level', 2)->count(),
         ]);
     }

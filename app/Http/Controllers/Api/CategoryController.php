@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Category;
+use App\Models\ReferenceStore;
 use App\Jobs\SyncCategoryProducts;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
@@ -35,10 +36,10 @@ class CategoryController extends Controller
 
     public function syncProducts(Request $request, Category $category): JsonResponse
     {
-        $stores = \App\Models\Store::active()->get();
+        $referenceStores = ReferenceStore::active()->get();
 
-        foreach ($stores as $store) {
-            SyncCategoryProducts::dispatch($store->id, $category->id)
+        foreach ($referenceStores as $referenceStore) {
+            \App\Jobs\SyncCategoryProducts::dispatch($referenceStore->id, $category->id)
                 ->onQueue('sync')
                 ->delay(now()->addSeconds(rand(1, 10)));
         }
@@ -46,25 +47,25 @@ class CategoryController extends Controller
         return response()->json([
             'message' => 'Sync jobs dispatched',
             'category_id' => $category->id,
-            'stores_count' => $stores->count()
+            'stores_count' => $referenceStores->count()
         ]);
     }
 
     public function syncAll(): JsonResponse
     {
-        $stores = \App\Models\Store::active()->get();
+        $referenceStores = ReferenceStore::active()->get();
         $categories = Category::where('level', 2)->get();
 
-        foreach ($stores as $store) {
+        foreach ($referenceStores as $referenceStore) {
             foreach ($categories as $category) {
-                SyncCategoryProducts::dispatch($store->id, $category->id)
+                \App\Jobs\SyncCategoryProducts::dispatch($referenceStore->id, $category->id)
                     ->onQueue('sync')
                     ->delay(now()->addSeconds(rand(1, 30)));
             }
         }
 
         return response()->json([
-            'message' => 'Full sync dispatched for all stores and categories'
+            'message' => 'Full sync dispatched for all reference stores and categories'
         ]);
     }
 }

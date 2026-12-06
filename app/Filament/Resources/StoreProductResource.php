@@ -19,23 +19,34 @@ class StoreProductResource extends Resource
 
     protected static ?string $navigationIcon = 'heroicon-o-rectangle-stack';
 
+    protected static ?string $navigationGroup = 'فروشگاه‌های مرجع (منبع داده)';
+
+    protected static ?string $navigationLabel = 'محصولات فروشگاه مرجع';
+
+    protected static ?string $pluralLabel = 'محصولات فروشگاه مرجع';
+
     public static function form(Form $form): Form
     {
         return $form
             ->schema([
-                Forms\Components\Select::make('store_id')
-                    ->relationship('store', 'name')
-                    ->required(),
+                Forms\Components\Select::make('reference_store_id')
+                    ->relationship('referenceStore', 'name')
+                    ->required()
+                    ->searchable()
+                    ->preload(),
                 Forms\Components\Select::make('product_id')
                     ->relationship('product', 'name')
-                    ->required(),
+                    ->required()
+                    ->searchable()
+                    ->preload(),
                 Forms\Components\TextInput::make('price')
                     ->required()
                     ->numeric()
-                    ->prefix('$'),
+                    ->prefix(' تومان'),
                 Forms\Components\TextInput::make('ok_price')
                     ->required()
-                    ->numeric(),
+                    ->numeric()
+                    ->prefix(' تومان'),
                 Forms\Components\TextInput::make('discount_percent')
                     ->required()
                     ->numeric()
@@ -44,14 +55,21 @@ class StoreProductResource extends Resource
                     ->required()
                     ->numeric()
                     ->default(0),
-                Forms\Components\TextInput::make('supply_status')
-                    ->required(),
+                Forms\Components\Select::make('supply_status')
+                    ->options([
+                        'available' => 'موجود',
+                        'unavailable' => 'ناموجود',
+                        'low' => 'کم',
+                    ])
+                    ->required()
+                    ->native(false),
                 Forms\Components\TextInput::make('max_order_limit')
                     ->required()
                     ->numeric()
                     ->default(5),
                 Forms\Components\TextInput::make('cost_price')
-                    ->numeric(),
+                    ->numeric()
+                    ->prefix(' تومان'),
                 Forms\Components\TextInput::make('vat_rate')
                     ->required()
                     ->numeric()
@@ -69,8 +87,8 @@ class StoreProductResource extends Resource
                     ->size(40)
                     ->circular()
                     ->defaultImageUrl(url('/images/placeholder.png')),
-                Tables\Columns\TextColumn::make('store.name')
-                    ->label('فروشگاه')
+                Tables\Columns\TextColumn::make('referenceStore.name')
+                    ->label('فروشگاه مرجع')
                     ->searchable()
                     ->sortable(),
                 Tables\Columns\TextColumn::make('product.name')
@@ -80,12 +98,13 @@ class StoreProductResource extends Resource
                     ->limit(40),
                 Tables\Columns\TextColumn::make('price')
                     ->label('قیمت اصلی')
-                    ->money('IRT')
-                    ->sortable(),
+                    ->sortable()
+                    ->formatStateUsing(fn ($state) => number_format($state, 0, '', ',')),
+
                 Tables\Columns\TextColumn::make('ok_price')
                     ->label('قیمت نهایی')
-                    ->money('IRT')
-                    ->sortable(),
+                    ->sortable()
+                    ->formatStateUsing(fn ($state) => number_format($state, 0, '', ',')),
                 Tables\Columns\TextColumn::make('discount_percent')
                     ->label('تخفیف')
                     ->suffix('%')

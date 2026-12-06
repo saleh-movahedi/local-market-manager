@@ -1,14 +1,14 @@
 <?php
 
-namespace App\Filament\Resources\StoreResource\Pages;
+namespace App\Filament\Resources\CustomerResource\Pages;
 
-use App\Filament\Resources\StoreResource;
+use App\Filament\Resources\CustomerResource;
 use Filament\Actions;
 use Filament\Resources\Pages\ListRecords;
 
-class ListStores extends ListRecords
+class ListCustomers extends ListRecords
 {
-    protected static string $resource = StoreResource::class;
+    protected static string $resource = CustomerResource::class;
 
     protected function getHeaderActions(): array
     {

@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class StoreProduct extends Model
 {
     protected $fillable = [
-        'store_id', 'product_id', 'price', 'ok_price', 'discount_percent',
+        'reference_store_id', 'product_id', 'price', 'ok_price', 'discount_percent',
         'quantity', 'supply_status', 'max_order_limit', 'cost_price',
         'vat_rate', 'last_synced_at'
     ];
@@ -25,9 +25,9 @@ class StoreProduct extends Model
         'last_synced_at' => 'datetime',
     ];
 
-    public function store(): BelongsTo
+    public function referenceStore(): BelongsTo
     {
-        return $this->belongsTo(Store::class);
+        return $this->belongsTo(ReferenceStore::class, 'reference_store_id');
     }
 
     public function product(): BelongsTo

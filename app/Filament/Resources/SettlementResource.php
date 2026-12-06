@@ -19,6 +19,12 @@ class SettlementResource extends Resource
 
     protected static ?string $navigationIcon = 'heroicon-o-rectangle-stack';
 
+    protected static ?string $navigationGroup = 'مالی و حسابداری';
+
+    protected static ?string $navigationLabel = 'تسویه‌حساب‌ها';
+
+    protected static ?string $pluralLabel = 'تسویه‌حساب‌ها';
+
     public static function form(Form $form): Form
     {
         return $form

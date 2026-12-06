@@ -4,6 +4,7 @@ namespace App\Jobs;
 
 use App\Models\Merchant;
 use App\Models\Order;
+use App\Models\OrderItem;
 use App\Models\Settlement;
 use App\Models\LedgerEntry;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -21,8 +22,10 @@ class CalculateSettlements implements ShouldQueue
 
     public function handle(): void
     {
-        $endDate = Carbon::yesterday();
-        $startDate = Carbon::yesterday()->subDays(6); // 7-day period
+        // Daily settlement - yesterday
+        $date = Carbon::yesterday();
+        $startDate = $date->copy()->startOfDay();
+        $endDate = $date->copy()->endOfDay();
 
         $merchants = Merchant::where('is_active', true)->get();
 
@@ -43,17 +46,23 @@ class CalculateSettlements implements ShouldQueue
                         return;
                     }
 
-                    // Get orders in period
-                    $orders = Order::where('merchant_id', $merchant->id)
-                        ->whereBetween('created_at', [$startDate->startOfDay(), $endDate->endOfDay()])
-                        ->where('status', '!=', 'cancelled')
+                    // Get order items for this merchant in the period
+                    $orderItems = OrderItem::where('merchant_id', $merchant->id)
+                        ->whereHas('order', function ($q) use ($startDate, $endDate) {
+                            $q->whereBetween('created_at', [$startDate, $endDate])
+                              ->where('status', '!=', 'cancelled');
+                        })
                         ->get();
 
-                    $totalSales = $orders->sum('total_amount');
-                    $totalRefunds = Order::where('merchant_id', $merchant->id)
-                        ->whereBetween('created_at', [$startDate->startOfDay(), $endDate->endOfDay()])
+                    $totalSales = $orderItems->sum('line_total');
+
+                    // Refunds - items with returned status
+                    $totalRefunds = OrderItem::where('merchant_id', $merchant->id)
                         ->where('status', 'returned')
-                        ->sum('total_amount');
+                        ->whereHas('order', function ($q) use ($startDate, $endDate) {
+                            $q->whereBetween('created_at', [$startDate, $endDate]);
+                        })
+                        ->sum('line_total');
 
                     // Commission calculation (example: 10% of sales)
                     $commissionRate = $merchant->settings['commission_rate'] ?? 0.10;
@@ -89,9 +98,9 @@ class CalculateSettlements implements ShouldQueue
                             'type' => 'commission',
                             'amount' => -$totalCommission, // negative = credit to platform
                             'balance_after' => $lastBalance - $totalCommission,
-                            'description' => "کمیسیون هفته {$startDate->format('Y-m-d')} تا {$endDate->format('Y-m-d')}",
+                            'description' => "کمیسیون روز {$startDate->format('Y-m-d')}",
                             'meta' => ['settlement_id' => $settlement->id],
-                            'occurred_at' => $endDate->endOfDay(),
+                            'occurred_at' => $endDate,
                         ]);
                     }
 
@@ -107,13 +116,13 @@ class CalculateSettlements implements ShouldQueue
                             'type' => 'payout',
                             'amount' => $netPayable, // positive = debit to merchant
                             'balance_after' => $lastBalance + $netPayable,
-                            'description' => "تسویه هفته {$startDate->format('Y-m-d')} تا {$endDate->format('Y-m-d')}",
+                            'description' => "تسویه روز {$startDate->format('Y-m-d')}",
                             'meta' => ['settlement_id' => $settlement->id],
-                            'occurred_at' => $endDate->endOfDay(),
+                            'occurred_at' => $endDate,
                         ]);
                     }
 
-                    Log::info("Calculated settlement for merchant {$merchant->code}", [
+                    Log::info("Calculated daily settlement for merchant {$merchant->code}", [
                         'merchant_id' => $merchant->id,
                         'settlement_id' => $settlement->id,
                         'total_sales' => $totalSales,

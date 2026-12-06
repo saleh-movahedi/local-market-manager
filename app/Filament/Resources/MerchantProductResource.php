@@ -19,28 +19,42 @@ class MerchantProductResource extends Resource
 
     protected static ?string $navigationIcon = 'heroicon-o-rectangle-stack';
 
+    protected static ?string $navigationGroup = 'مرچنت‌ها';
+
+    protected static ?string $navigationLabel = 'محصولات مرچنت';
+
     public static function form(Form $form): Form
     {
         return $form
             ->schema([
                 Forms\Components\Select::make('merchant_id')
                     ->relationship('merchant', 'name')
-                    ->required(),
+                    ->required()
+                    ->searchable()
+                    ->preload(),
                 Forms\Components\Select::make('store_product_id')
-                    ->relationship('storeProduct', 'id')
-                    ->required(),
+                    ->label('محصول فروشگاه مرجع')
+                    ->relationship('storeProduct', 'product.name')
+                    ->required()
+                    ->searchable()
+                    ->preload()
+                    ->getOptionLabelFromRecordUsing(fn ($record) => "{$record->product->name} | {$record->referenceStore->name} | {$record->ok_price} تومان"),
                 Forms\Components\TextInput::make('quantity')
                     ->required()
                     ->numeric()
                     ->default(0),
                 Forms\Components\TextInput::make('custom_price')
-                    ->numeric(),
+                    ->numeric()
+                    ->prefix(' تومان'),
                 Forms\Components\TextInput::make('custom_ok_price')
-                    ->numeric(),
+                    ->numeric()
+                    ->prefix(' تومان'),
                 Forms\Components\TextInput::make('custom_discount')
-                    ->numeric(),
+                    ->numeric()
+                    ->suffix('%'),
                 Forms\Components\TextInput::make('margin_percent')
-                    ->numeric(),
+                    ->numeric()
+                    ->suffix('%'),
             ]);
     }
 
@@ -49,25 +63,38 @@ class MerchantProductResource extends Resource
         return $table
             ->columns([
                 Tables\Columns\TextColumn::make('merchant.name')
-                    ->numeric()
+                    ->label('مرچنت')
+                    ->searchable()
                     ->sortable(),
-                Tables\Columns\TextColumn::make('storeProduct.id')
-                    ->numeric()
+                Tables\Columns\TextColumn::make('storeProduct.product.name')
+                    ->label('محصول')
+                    ->searchable()
+                    ->sortable()
+                    ->limit(40),
+                Tables\Columns\TextColumn::make('storeProduct.referenceStore.name')
+                    ->label('فروشگاه مرجع')
+                    ->searchable()
                     ->sortable(),
                 Tables\Columns\TextColumn::make('quantity')
+                    ->label('موجودی')
                     ->numeric()
                     ->sortable(),
                 Tables\Columns\TextColumn::make('custom_price')
-                    ->numeric()
-                    ->sortable(),
+                    ->label('قیمت سفارشی')
+                    ->sortable()
+                    ->formatStateUsing(fn ($state) => $state ? number_format($state, 0, '', ',') : '—'),
+
                 Tables\Columns\TextColumn::make('custom_ok_price')
-                    ->numeric()
-                    ->sortable(),
+                    ->label('قیمت نهایی سفارشی')
+                    ->sortable()
+                    ->formatStateUsing(fn ($state) => $state ? number_format($state, 0, '', ',') : '—'),
                 Tables\Columns\TextColumn::make('custom_discount')
-                    ->numeric()
+                    ->label('تخفیف سفارشی')
+                    ->suffix('%')
                     ->sortable(),
                 Tables\Columns\TextColumn::make('margin_percent')
-                    ->numeric()
+                    ->label('حاشیه سود')
+                    ->suffix('%')
                     ->sortable(),
                 Tables\Columns\TextColumn::make('created_at')
                     ->dateTime()

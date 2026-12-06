@@ -9,6 +9,8 @@ use App\Http\Controllers\Api\MerchantProductController;
 use App\Http\Controllers\Api\OrderController;
 use App\Http\Controllers\Api\SettlementController;
 use App\Http\Controllers\Api\ComparisonController;
+use App\Http\Controllers\Api\SyncProgressController;
+use App\Http\Controllers\Api\CustomerController;
 
 /*
 |--------------------------------------------------------------------------
@@ -21,18 +23,18 @@ use App\Http\Controllers\Api\ComparisonController;
 |
 */
 
-// Stores
-Route::apiResource('stores', StoreController::class)->only(['index', 'show', 'store', 'update', 'destroy']);
-Route::post('stores/{store}/sync', [StoreController::class, 'syncProducts'])->name('stores.sync');
-Route::post('stores/sync-all', [StoreController::class, 'syncAll'])->name('stores.sync-all');
+// Reference Stores (فروشگاه‌های مرجع/منبع داده)
+Route::apiResource('reference-stores', StoreController::class)->only(['index', 'show', 'store', 'update', 'destroy'])->names('reference-stores');
+Route::post('reference-stores/{reference_store}/sync', [StoreController::class, 'syncProducts'])->name('reference-stores.sync');
+Route::post('reference-stores/sync-all', [StoreController::class, 'syncAll'])->name('reference-stores.sync-all');
 
 // Products
-Route::apiResource('products', ProductController::class)->only(['index', 'show']);
+Route::apiResource('products', ProductController::class)->only(['index', 'show'])->names('api.products');
 
-// Store Products
-Route::prefix('stores/{store}')->group(function () {
-    Route::apiResource('products', ProductController::class)->only(['index', 'show']);
-    Route::get('products/{product}', [ProductController::class, 'showInStore']);
+// Reference Store Products
+Route::prefix('reference-stores/{reference_store}')->group(function () {
+    Route::apiResource('products', ProductController::class)->only(['index', 'show'])->names('reference-store.products');
+    Route::get('products/{product}', [ProductController::class, 'showInStore'])->name('reference-store.products.show');
 });
 
 // Categories
@@ -51,6 +53,10 @@ Route::prefix('merchants/{merchant}')->group(function () {
     Route::get('balance', [MerchantController::class, 'balance']);
 });
 
+// Customers
+Route::apiResource('customers', CustomerController::class)->only(['index', 'show', 'store', 'update', 'destroy']);
+Route::get('customers/{customer}/orders', [CustomerController::class, 'orders'])->name('customers.orders');
+
 // Orders
 Route::apiResource('orders', OrderController::class)->only(['index', 'show', 'store', 'update']);
 Route::patch('orders/{order}/status', [OrderController::class, 'updateStatus']);
@@ -62,5 +68,9 @@ Route::patch('settlements/{settlement}/pay', [SettlementController::class, 'mark
 
 // Comparison API
 Route::get('comparison', [ComparisonController::class, 'compare']);
-Route::get('stores', [StoreController::class, 'index']);
-Route::get('stores/{store}/products/count', [StoreController::class, 'productsCount']);
+Route::get('reference-stores', [StoreController::class, 'index']);
+Route::get('reference-stores/{reference_store}/products/count', [StoreController::class, 'productsCount']);
+
+// Sync Progress
+Route::get('sync-progress/{reference_store_id}', [SyncProgressController::class, 'stream'])->name('sync.stream');
+Route::get('sync-progress/{reference_store_id}/progress', [SyncProgressController::class, 'getProgress']);

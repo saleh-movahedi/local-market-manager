@@ -4,7 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Merchant;
-use App\Models\Order;
+use App\Models\OrderItem;
 use App\Models\LedgerEntry;
 use App\Models\Settlement;
 use Illuminate\Http\Request;
@@ -14,7 +14,7 @@ class MerchantController extends Controller
 {
     public function index(): JsonResponse
     {
-        $merchants = Merchant::withCount(['products', 'orders'])->get();
+        $merchants = Merchant::withCount(['products', 'orderItems'])->get();
         return response()->json($merchants);
     }
 
@@ -68,7 +68,9 @@ class MerchantController extends Controller
 
     public function orders(Merchant $merchant): JsonResponse
     {
-        $orders = $merchant->orders()->with('store')->latest()->paginate(20);
+        // Get orders through order items (distinct orders)
+        $orderIds = $merchant->orderItems()->distinct('order_id')->pluck('order_id');
+        $orders = \App\Models\Order::whereIn('id', $orderIds)->with(['customer', 'items.merchant'])->latest()->paginate(20);
         return response()->json($orders);
     }
 

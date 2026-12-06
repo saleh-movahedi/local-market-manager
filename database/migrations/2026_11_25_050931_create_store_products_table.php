@@ -10,7 +10,7 @@ return new class extends Migration
     {
         Schema::create('store_products', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('store_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('reference_store_id')->constrained('reference_stores')->cascadeOnDelete();
             $table->foreignId('product_id')->constrained()->cascadeOnDelete();
             $table->decimal('price', 15, 2)->comment('قیمت اصلی');
             $table->decimal('ok_price', 15, 2)->comment('قیمت با تخفیف (قیمت نهایی)');
@@ -22,7 +22,7 @@ return new class extends Migration
             $table->decimal('vat_rate', 5, 2)->default(9)->comment('نرخ مالیات بر ارزش افزوده');
             $table->timestamp('last_synced_at')->nullable();
             $table->timestamps();
-            $table->unique(['store_id', 'product_id']);
+            $table->unique(['reference_store_id', 'product_id']);
         });
     }
 

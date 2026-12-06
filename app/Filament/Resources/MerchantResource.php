@@ -24,18 +24,31 @@ class MerchantResource extends Resource
         return $form
             ->schema([
                 Forms\Components\TextInput::make('name')
-                    ->required(),
+                    ->label('نام مرچنت')
+                    ->required()
+                    ->maxLength(255),
                 Forms\Components\Textarea::make('address')
+                    ->label('آدرس')
                     ->required()
                     ->columnSpanFull(),
                 Forms\Components\TextInput::make('phone')
+                    ->label('شماره تلفن')
                     ->tel(),
                 Forms\Components\TextInput::make('code')
-                    ->required(),
-                Forms\Components\Textarea::make('settings')
-                    ->columnSpanFull(),
+                    ->label('کد مرچنت')
+                    ->required()
+                    ->maxLength(50)
+                    ->unique(ignoreRecord: true),
+                Forms\Components\KeyValue::make('settings')
+                    ->label('تنظیمات')
+                    ->keyLabel('کلید')
+                    ->valueLabel('مقدار')
+                    ->columnSpanFull()
+                    ->helperText('مثلاً: service_fee, courier_fee, commission_rate'),
                 Forms\Components\Toggle::make('is_active')
-                    ->required(),
+                    ->label('فعال')
+                    ->required()
+                    ->default(true),
             ]);
     }
 
@@ -44,6 +57,7 @@ class MerchantResource extends Resource
         return $table
             ->columns([
                 Tables\Columns\TextColumn::make('name')
+                    ->label('نام مرچنت')
                     ->searchable(),
                 Tables\Columns\TextColumn::make('phone')
                     ->searchable(),

@@ -19,21 +19,43 @@ class CategoryResource extends Resource
 
     protected static ?string $navigationIcon = 'heroicon-o-rectangle-stack';
 
+    protected static ?string $navigationGroup = 'فروشگاه‌های مرجع (منبع داده)';
+
+    protected static ?string $navigationLabel = 'دسته‌بندی‌ها';
+
+    protected static ?string $pluralLabel = 'دسته‌بندی‌ها';
+
     public static function form(Form $form): Form
     {
         return $form
             ->schema([
                 Forms\Components\TextInput::make('name')
-                    ->required(),
-                Forms\Components\TextInput::make('slug'),
-                Forms\Components\TextInput::make('level')
+                    ->label('نام دسته‌بندی')
                     ->required()
-                    ->numeric()
+                    ->maxLength(255),
+                Forms\Components\TextInput::make('slug')
+                    ->label('اسلک')
+                    ->maxLength(255)
+                    ->unique(ignoreRecord: true),
+                Forms\Components\Select::make('level')
+                    ->label('سطح')
+                    ->options([
+                        1 => 'سطح ۱ (اصلی)',
+                        2 => 'سطح ۲ (زیرمجموعه)',
+                    ])
+                    ->required()
+                    ->native(false)
                     ->default(1),
                 Forms\Components\Textarea::make('parent_ids')
-                    ->columnSpanFull(),
-                Forms\Components\TextInput::make('color'),
+                    ->label('آی‌دی‌های والد (JSON)')
+                    ->columnSpanFull()
+                    ->rows(3)
+                    ->placeholder('مثال: [1462, 3001]'),
+                Forms\Components\TextInput::make('color')
+                    ->label('رنگ')
+                    ->maxLength(7),
                 Forms\Components\TextInput::make('display_order')
+                    ->label('ترتیب نمایش')
                     ->required()
                     ->numeric()
                     ->default(0),
@@ -46,6 +68,7 @@ class CategoryResource extends Resource
         return $table
             ->columns([
                 Tables\Columns\TextColumn::make('name')
+                    ->label('نام')
                     ->searchable(),
                 Tables\Columns\TextColumn::make('slug')
                     ->searchable(),
