@@ -20,7 +20,7 @@ class MerchantResource extends Resource
     protected static ?string $navigationIcon = 'heroicon-o-rectangle-stack';
     protected static ?string $navigationLabel = 'فروشندگان';
     protected static ?string $navigationGroup = 'ستاد';
-    protected static ?int $navigationSort = 1;
+    protected static ?int $navigationSort = 3;
     protected static ?string $modelLabel = 'فروشنده';
     protected static ?string $pluralModelLabel = 'فروشندگان';
 
