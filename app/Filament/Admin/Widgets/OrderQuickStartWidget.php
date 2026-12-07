@@ -51,18 +51,17 @@ class OrderQuickStartWidget extends TableWidget
                                     $mobile = $state;
                                     if (strlen($mobile) === 11) {
                                         $customer = \App\Models\Customer::where('mobile', $mobile)->first();
-                                        if (!$customer) {
+                                        if (! $customer) {
                                             \Filament\Notifications\Notification::make()
                                                 ->title('مشتری یافت نشد')
                                                 ->body('این شماره در سیستم وجود ندارد. می‌توانید مشتری جدید بسازید.')
                                                 ->warning()
                                                 ->send();
-                                            \Filament\Facades\Filament::getLivewire()->setFieldValue('show_create_button', true);
-                                        } else {
-                                            \Filament\Facades\Filament::getLivewire()->setFieldValue('show_create_button', false);
                                         }
                                     }
                                 }),
+                            Forms\Components\Hidden::make('show_create_button')
+                                ->default(false),
                         ])->columns(1),
                 ])
                 ->action(function (array $data, callable $get) {
