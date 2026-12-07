@@ -22,7 +22,7 @@ class CustomerResource extends Resource
     protected static ?string $navigationGroup = 'ستاد';
     protected static ?int $navigationSort = 2;
 
-    protected static ?string $navigationLabel = 'فروشندگان';
+    protected static ?string $navigationLabel = 'مشتریان';
 
     protected static ?string $pluralLabel = 'مشتریان';
 
