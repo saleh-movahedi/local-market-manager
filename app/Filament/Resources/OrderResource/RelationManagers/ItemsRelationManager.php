@@ -94,7 +94,9 @@ class ItemsRelationManager extends RelationManager
                     ->label('مبلغ کل')
                     ->numeric()
                     ->prefix(' تومان')
-                    ->dehydrated(false),
+                    ->dehydrated(false)
+                    ->step(1)
+                    ->formatStateUsing(fn ($state) => $state ? number_format($state, 0, '', ',') : null),
 
                 Forms\Components\Select::make('status')
                     ->label('وضعیت')
