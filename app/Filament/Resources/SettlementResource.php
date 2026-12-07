@@ -31,6 +31,7 @@ class SettlementResource extends Resource
             ->schema([
                 Forms\Components\Select::make('merchant_id')
                     ->relationship('merchant', 'name')
+                    ->label('فروشنده')
                     ->required(),
                 Forms\Components\DatePicker::make('period_start')
                     ->required(),
@@ -64,7 +65,7 @@ class SettlementResource extends Resource
         return $table
             ->columns([
                 Tables\Columns\TextColumn::make('merchant.name')
-                    ->numeric()
+                    ->label('فروشنده')
                     ->sortable(),
                 Tables\Columns\TextColumn::make('period_start')
                     ->date()

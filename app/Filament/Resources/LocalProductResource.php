@@ -19,7 +19,7 @@ class LocalProductResource extends Resource
 
     protected static ?string $navigationIcon = 'heroicon-o-cube';
 
-    protected static ?string $navigationGroup = 'کالای مرچنت‌ها';
+    protected static ?string $navigationGroup = 'کالای فروشندگان';
 
     protected static ?string $navigationLabel = 'کالای محلی';
 
@@ -32,7 +32,7 @@ class LocalProductResource extends Resource
                 Forms\Components\Section::make('اطلاعات پایه')
                     ->schema([
                         Forms\Components\Select::make('merchant_id')
-                            ->label('مرچنت')
+                            ->label('فروشنده')
                             ->relationship('merchant', 'name')
                             ->required()
                             ->searchable()
@@ -189,7 +189,7 @@ class LocalProductResource extends Resource
                     ->wrap(),
 
                 Tables\Columns\TextColumn::make('merchant.name')
-                    ->label('مرچنت')
+                    ->label('فروشنده')
                     ->searchable()
                     ->sortable()
                     ->badge()
@@ -268,7 +268,7 @@ class LocalProductResource extends Resource
             ->filters([
                 Tables\Filters\SelectFilter::make('merchant_id')
                     ->relationship('merchant', 'name')
-                    ->label('مرچنت'),
+                    ->label('فروشنده'),
 
                 Tables\Filters\SelectFilter::make('supply_status')
                     ->options([

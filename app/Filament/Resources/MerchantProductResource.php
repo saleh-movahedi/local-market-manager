@@ -19,15 +19,16 @@ class MerchantProductResource extends Resource
 
     protected static ?string $navigationIcon = 'heroicon-o-rectangle-stack';
 
-    protected static ?string $navigationGroup = 'مرچنت‌ها';
+    protected static ?string $navigationGroup = 'فروشندگان';
 
-    protected static ?string $navigationLabel = 'محصولات مرچنت';
+    protected static ?string $navigationLabel = 'محصولات فروشندگان';
 
     public static function form(Form $form): Form
     {
         return $form
             ->schema([
                 Forms\Components\Select::make('merchant_id')
+                    ->label('فروشنده')
                     ->relationship('merchant', 'name')
                     ->required()
                     ->searchable()

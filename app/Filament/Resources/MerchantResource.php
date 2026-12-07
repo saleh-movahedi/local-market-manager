@@ -18,13 +18,17 @@ class MerchantResource extends Resource
     protected static ?string $model = Merchant::class;
 
     protected static ?string $navigationIcon = 'heroicon-o-rectangle-stack';
+    protected static ?string $navigationLabel = 'فروشندگان';
+    protected static ?string $navigationGroup = 'فروشندگان و محصولات';
+    protected static ?string $modelLabel = 'فروشنده';
+    protected static ?string $pluralModelLabel = 'فروشندگان';
 
     public static function form(Form $form): Form
     {
         return $form
             ->schema([
                 Forms\Components\TextInput::make('name')
-                    ->label('نام مرچنت')
+                    ->label('نام فروشنده')
                     ->required()
                     ->maxLength(255),
                 Forms\Components\Textarea::make('address')
@@ -35,7 +39,7 @@ class MerchantResource extends Resource
                     ->label('شماره تلفن')
                     ->tel(),
                 Forms\Components\TextInput::make('code')
-                    ->label('کد مرچنت')
+                    ->label('کد فروشنده')
                     ->required()
                     ->maxLength(50)
                     ->unique(ignoreRecord: true),
@@ -57,7 +61,7 @@ class MerchantResource extends Resource
         return $table
             ->columns([
                 Tables\Columns\TextColumn::make('name')
-                    ->label('نام مرچنت')
+                    ->label('نام فروشنده')
                     ->searchable(),
                 Tables\Columns\TextColumn::make('phone')
                     ->searchable(),

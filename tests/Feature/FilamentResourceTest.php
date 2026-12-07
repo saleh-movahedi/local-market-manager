@@ -173,14 +173,14 @@ class FilamentResourceTest extends TestCase
     {
         $response = $this->get(route('filament.admin.resources.merchants.index'));
         $response->assertStatus(200);
-        $response->assertSee('مرچنت‌ها');
+        $response->assertSee('فروشندگان');
     }
 
     public function test_merchant_resource_create_page_loads(): void
     {
         $response = $this->get(route('filament.admin.resources.merchants.create'));
         $response->assertStatus(200);
-        $response->assertSee('نام مرچنت');
+        $response->assertSee('نام فروشنده');
     }
 
     public function test_merchant_resource_edit_page_loads(): void
@@ -194,14 +194,15 @@ class FilamentResourceTest extends TestCase
     {
         $response = $this->get(route('filament.admin.resources.merchant-products.index'));
         $response->assertStatus(200);
-        $response->assertSee('محصولات مرچنت');
+        $response->assertSee('محصولات فروشندگان');
     }
 
     public function test_merchant_product_resource_create_page_loads(): void
     {
         $response = $this->get(route('filament.admin.resources.merchant-products.create'));
         $response->assertStatus(200);
-        $response->assertSee('مرچنت');
+        $response->assertSee('فروشنده');
+        $response->assertSee('محصول از فروشگاه مرجع');
     }
 
     public function test_merchant_product_resource_edit_page_loads(): void
@@ -344,7 +345,7 @@ class FilamentResourceTest extends TestCase
     {
         $response = $this->get(route('filament.admin.resources.settlements.create'));
         $response->assertStatus(200);
-        $response->assertSee('مرچنت');
+        $response->assertSee('فروشنده');
     }
 
     public function test_settlement_resource_edit_page_loads(): void

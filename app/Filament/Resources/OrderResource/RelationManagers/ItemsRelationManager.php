@@ -126,7 +126,7 @@ class ItemsRelationManager extends RelationManager
             ->recordTitleAttribute('id')
             ->columns([
                 Tables\Columns\TextColumn::make('merchant.name')
-                    ->label('مرچنت')
+                    ->label('فروشنده')
                     ->badge()
                     ->color('primary')
                     ->sortable(),
@@ -146,7 +146,7 @@ class ItemsRelationManager extends RelationManager
                     ->placeholder('—'),
 
                 Tables\Columns\TextColumn::make('merchantProduct.product.name')
-                    ->label('محصول مرچنت')
+                    ->label('محصول فروشنده')
                     ->searchable()
                     ->sortable()
                     ->limit(50)

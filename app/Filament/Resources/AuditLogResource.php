@@ -51,10 +51,10 @@ class AuditLogResource extends Resource
                     ->options([
                         'App\Models\LocalProduct' => 'کالای محلی',
                         'App\Models\StoreProduct' => 'محصول فروشگاه مرجع',
-                        'App\Models\Merchant' => 'مرچنت',
+                        'App\Models\Merchant' => 'فروشنده',
                         'App\Models\Store' => 'فروشگاه مرجع',
                         'App\Models\Category' => 'دسته‌بندی',
-                        'App\Models\MerchantProduct' => 'محصول مرچنت',
+                        'App\Models\MerchantProduct' => 'محصول فروشنده',
                     ])
                     ->required()
                     ->searchable()
@@ -128,10 +128,10 @@ class AuditLogResource extends Resource
                     ->formatStateUsing(fn (string $state): string => match ($state) {
                         'App\Models\LocalProduct' => 'کالای محلی',
                         'App\Models\StoreProduct' => 'محصول فروشگاه مرجع',
-                        'App\Models\Merchant' => 'مرچنت',
+                        'App\Models\Merchant' => 'فروشنده',
                         'App\Models\Store' => 'فروشگاه مرجع',
                         'App\Models\Category' => 'دسته‌بندی',
-                        'App\Models\MerchantProduct' => 'محصول مرچنت',
+                        'App\Models\MerchantProduct' => 'محصول فروشنده',
                         default => class_basename($state),
                     })
                     ->colors([
@@ -176,10 +176,10 @@ class AuditLogResource extends Resource
                     ->options([
                         'App\Models\LocalProduct' => 'کالای محلی',
                         'App\Models\StoreProduct' => 'محصول فروشگاه مرجع',
-                        'App\Models\Merchant' => 'مرچنت',
+                        'App\Models\Merchant' => 'فروشنده',
                         'App\Models\Store' => 'فروشگاه مرجع',
                         'App\Models\Category' => 'دسته‌بندی',
-                        'App\Models\MerchantProduct' => 'محصول مرچنت',
+                        'App\Models\MerchantProduct' => 'محصول فروشنده',
                     ])
                     ->label('نوع مدل'),
 
