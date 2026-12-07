@@ -152,23 +152,24 @@ class FilamentResourceFunctionalityTest extends TestCase
 
     public function test_customer_can_be_created_via_resource(): void
     {
-        $response = $this->post(route('filament.admin.resources.customers.store'), [
-            'name' => 'New Customer',
-            'mobile' => '09998887777',
-            'email' => 'test@example.com',
-            'first_name' => 'John',
-            'last_name' => 'Doe',
-            'national_code' => '1234567890',
-            'address' => 'Test Address',
-            'city' => 'Tehran',
-            'province' => 'Tehran',
-            'postal_code' => '1234567890',
-            'birth_date' => '1990-01-01',
-            'gender' => 'male',
-            'status' => 'active',
-        ]);
+        Livewire::test(\App\Filament\Resources\CustomerResource\Pages\CreateCustomer::class)
+            ->fillForm([
+                'name' => 'New Customer',
+                'mobile' => '09998887777',
+                'email' => 'test@example.com',
+                'first_name' => 'John',
+                'last_name' => 'Doe',
+                'national_code' => '1234567890',
+                'address' => 'Test Address',
+                'city' => 'Tehran',
+                'province' => 'Tehran',
+                'postal_code' => '1234567890',
+                'birth_date' => '1990-01-01',
+                'gender' => 'male',
+                'status' => 'active',
+            ])
+            ->call('create');
 
-        $response->assertStatus(302); // Redirect after create
         $this->assertDatabaseHas('customers', [
             'name' => 'New Customer',
             'mobile' => '09998887777',
@@ -177,28 +178,18 @@ class FilamentResourceFunctionalityTest extends TestCase
 
     public function test_customer_can_be_updated_via_resource(): void
     {
-        $response = $this->put(route('filament.admin.resources.customers.update', $this->customer), [
-            'name' => 'Updated Customer',
-            'mobile' => $this->customer->mobile,
-            'email' => $this->customer->email,
-            'first_name' => $this->customer->first_name,
-            'last_name' => $this->customer->last_name,
-            'national_code' => $this->customer->national_code,
-            'address' => $this->customer->address,
-            'city' => $this->customer->city,
-            'province' => $this->customer->province,
-            'postal_code' => $this->customer->postal_code,
-            'birth_date' => $this->customer->birth_date,
-            'gender' => $this->customer->gender,
-            'status' => 'inactive',
-        ]);
+        Livewire::test(\App\Filament\Resources\CustomerResource\Pages\EditCustomer::class, [
+            'record' => $this->customer,
+        ])
+            ->fillForm([
+                'name' => 'Updated Customer',
+                'status' => 'inactive',
+            ])
+            ->call('save');
 
-        $response->assertStatus(302);
-        $this->assertDatabaseHas('customers', [
-            'id' => $this->customer->id,
-            'name' => 'Updated Customer',
-            'status' => 'inactive',
-        ]);
+        $this->customer->refresh();
+        $this->assertEquals('Updated Customer', $this->customer->name);
+        $this->assertEquals('inactive', $this->customer->status);
     }
 
     public function test_customer_can_be_deleted_via_resource(): void
@@ -209,8 +200,11 @@ class FilamentResourceFunctionalityTest extends TestCase
             'status' => 'active',
         ]);
 
-        $response = $this->delete(route('filament.admin.resources.customers.destroy', $customer));
-        $response->assertStatus(302);
+        Livewire::test(\App\Filament\Resources\CustomerResource\Pages\EditCustomer::class, [
+            'record' => $customer,
+        ])
+            ->callAction(\Filament\Tables\Actions\DeleteAction::class);
+
         $this->assertSoftDeleted('customers', ['id' => $customer->id]);
     }
 
@@ -252,16 +246,17 @@ class FilamentResourceFunctionalityTest extends TestCase
 
     public function test_merchant_can_be_created_via_resource(): void
     {
-        $response = $this->post(route('filament.admin.resources.merchants.store'), [
-            'name' => 'New Merchant',
-            'code' => 'NM-001',
-            'address' => 'New Address',
-            'phone' => '02111111111',
-            'settings' => ['service_fee' => 20000, 'courier_fee' => 15000, 'commission_rate' => 0.15],
-            'is_active' => true,
-        ]);
+        Livewire::test(\App\Filament\Resources\MerchantResource\Pages\CreateMerchant::class)
+            ->fillForm([
+                'name' => 'New Merchant',
+                'code' => 'NM-001',
+                'address' => 'New Address',
+                'phone' => '02111111111',
+                'settings' => ['service_fee' => 20000, 'courier_fee' => 15000, 'commission_rate' => 0.15],
+                'is_active' => true,
+            ])
+            ->call('create');
 
-        $response->assertStatus(302);
         $this->assertDatabaseHas('merchants', [
             'name' => 'New Merchant',
             'code' => 'NM-001',
@@ -298,7 +293,7 @@ class FilamentResourceFunctionalityTest extends TestCase
 
     public function test_local_product_can_be_created_via_resource(): void
     {
-        $response = $this->post(route('filament.admin.resources.local-products.store'), [
+        $response = $this->post(route('filament.admin.resources.local-products.create'), [
             'merchant_id' => $this->merchant->id,
             'name' => 'New Local Product',
             'slug' => 'new-local-product',
@@ -400,7 +395,7 @@ class FilamentResourceFunctionalityTest extends TestCase
 
     public function test_order_can_be_created_via_resource(): void
     {
-        $response = $this->post(route('filament.admin.resources.orders.store'), [
+        $response = $this->post(route('filament.admin.resources.orders.create'), [
             'customer_id' => $this->customer->id,
             'status' => 'pending',
             'subtotal' => 50000,
@@ -490,7 +485,7 @@ class FilamentResourceFunctionalityTest extends TestCase
     public function test_order_items_relation_manager_create(): void
     {
         // Test adding item to order via relation manager
-        $response = $this->post(route('filament.admin.resources.orders.relation-items.store', $this->order), [
+        $response = $this->post(route('filament.admin.resources.orders.relation-items.create', $this->order), [
             'merchant_id' => $this->merchant->id,
             'local_product_id' => $this->localProduct->id,
             'quantity' => 5,
@@ -513,7 +508,7 @@ class FilamentResourceFunctionalityTest extends TestCase
 
     public function test_reference_store_can_be_created_via_resource(): void
     {
-        $response = $this->post(route('filament.admin.resources.reference-stores.store'), [
+        $response = $this->post(route('filament.admin.resources.reference-stores.create'), [
             'name' => 'New Reference Store',
             'code' => 'NRS-001',
             'url' => 'https://example.com/store/99999',
@@ -559,7 +554,7 @@ class FilamentResourceFunctionalityTest extends TestCase
 
     public function test_product_can_be_created_via_resource(): void
     {
-        $response = $this->post(route('filament.admin.resources.products.store'), [
+        $response = $this->post(route('filament.admin.resources.products.create'), [
             'name' => 'New Product',
             'slug' => 'new-product',
             'description' => 'Test description',
@@ -590,7 +585,7 @@ class FilamentResourceFunctionalityTest extends TestCase
 
     public function test_store_product_can_be_created_via_resource(): void
     {
-        $response = $this->post(route('filament.admin.resources.store-products.store'), [
+        $response = $this->post(route('filament.admin.resources.store-products.create'), [
             'reference_store_id' => $this->referenceStore->id,
             'product_id' => $this->product->id,
             'price' => 120000,
@@ -615,7 +610,7 @@ class FilamentResourceFunctionalityTest extends TestCase
 
     public function test_category_can_be_created_via_resource(): void
     {
-        $response = $this->post(route('filament.admin.resources.categories.store'), [
+        $response = $this->post(route('filament.admin.resources.categories.create'), [
             'name' => 'New Category',
             'slug' => 'new-category',
             'level' => 1,
@@ -638,7 +633,7 @@ class FilamentResourceFunctionalityTest extends TestCase
             'level' => 1,
         ]);
 
-        $response = $this->post(route('filament.admin.resources.categories.store'), [
+        $response = $this->post(route('filament.admin.resources.categories.create'), [
             'name' => 'Child Category',
             'slug' => 'child-category',
             'level' => 2,
@@ -655,7 +650,7 @@ class FilamentResourceFunctionalityTest extends TestCase
 
     public function test_merchant_product_can_be_created_via_resource(): void
     {
-        $response = $this->post(route('filament.admin.resources.merchant-products.store'), [
+        $response = $this->post(route('filament.admin.resources.merchant-products.create'), [
             'merchant_id' => $this->merchant->id,
             'store_product_id' => $this->storeProduct->id,
             'quantity' => 30,
@@ -677,7 +672,7 @@ class FilamentResourceFunctionalityTest extends TestCase
 
     public function test_settlement_can_be_created_via_resource(): void
     {
-        $response = $this->post(route('filament.admin.resources.settlements.store'), [
+        $response = $this->post(route('filament.admin.resources.settlements.create'), [
             'merchant_id' => $this->merchant->id,
             'period_start' => now()->startOfWeek()->toDateString(),
             'period_end' => now()->endOfWeek()->toDateString(),
@@ -718,7 +713,7 @@ class FilamentResourceFunctionalityTest extends TestCase
 
     public function test_price_history_can_be_created_via_resource(): void
     {
-        $response = $this->post(route('filament.admin.resources.price-histories.store'), [
+        $response = $this->post(route('filament.admin.resources.price-histories.create'), [
             'priceable_type' => LocalProduct::class,
             'priceable_id' => $this->localProduct->id,
             'price' => 55000,

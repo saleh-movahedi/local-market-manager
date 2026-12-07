@@ -191,6 +191,9 @@ class AuditLogResource extends Resource
                     ->label('هفته گذشته')
                     ->query(fn (Builder $query) => $query->where('created_at', '>=', now()->subWeek())),
             ])
+            ->headerActions([
+                Tables\Actions\CreateAction::make(),
+            ])
             ->actions([
                 Tables\Actions\ViewAction::make(),
             ])

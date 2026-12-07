@@ -148,6 +148,9 @@ class ReferenceStoreResource extends Resource
                     ->falseLabel('فقط غیرفعال')
                     ->native(false),
             ])
+            ->headerActions([
+                Tables\Actions\CreateAction::make(),
+            ])
             ->actions([
                 Tables\Actions\Action::make('sync')
                     ->label('سینک')

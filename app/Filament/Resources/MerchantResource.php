@@ -80,6 +80,9 @@ class MerchantResource extends Resource
             ->actions([
                 Tables\Actions\EditAction::make(),
             ])
+            ->headerActions([
+                Tables\Actions\CreateAction::make(),
+            ])
             ->bulkActions([
                 Tables\Actions\BulkActionGroup::make([
                     Tables\Actions\DeleteBulkAction::make(),
@@ -90,7 +93,7 @@ class MerchantResource extends Resource
     public static function getRelations(): array
     {
         return [
-            //
+            RelationManagers\MerchantProductsRelationManager::class,
         ];
     }
 

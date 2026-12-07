@@ -149,6 +149,9 @@ class ProductResource extends Resource
                         '0' => 'خیر',
                     ]),
             ])
+            ->headerActions([
+                Tables\Actions\CreateAction::make(),
+            ])
             ->actions([
                 Tables\Actions\EditAction::make(),
                 Tables\Actions\Action::make('view_stores')

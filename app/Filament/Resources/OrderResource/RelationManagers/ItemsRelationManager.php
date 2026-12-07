@@ -27,59 +27,56 @@ class ItemsRelationManager extends RelationManager
     {
         return $form
             ->schema([
-                Forms\Components\Select::make('merchant_id')
-                    ->label('مرچنت')
-                    ->relationship('merchant', 'name')
-                    ->searchable()
-                    ->preload()
-                    ->required()
-                    ->live(),
-
                 Forms\Components\Select::make('merchant_product_id')
-                    ->label('محصول مرچنت (از فروشگاه مرجع)')
+                    ->label('محصول')
                     ->relationship('merchantProduct', 'product.name')
                     ->searchable()
                     ->preload()
-                    ->nullable()
-                    ->getOptionLabelFromRecordUsing(fn ($record) => "{$record->product->name} | {$record->referenceStore->name} | {$record->ok_price} تومان")
-                    ->visible(fn (Forms\Get $get) => $get('merchant_product_id') !== null || $get('store_product_id') === null),
-
-                Forms\Components\Select::make('store_product_id')
-                    ->label('محصول مستقیم از فروشگاه مرجع')
-                    ->relationship('storeProduct', 'product.name')
-                    ->searchable()
-                    ->preload()
-                    ->nullable()
-                    ->getOptionLabelFromRecordUsing(fn ($record) => "{$record->product->name} | {$record->referenceStore->name} | {$record->ok_price} تومان")
-                    ->visible(fn (Forms\Get $get) => $get('store_product_id') !== null || $get('merchant_product_id') === null),
-
-                Forms\Components\Select::make('local_product_id')
-                    ->label('محصول محلی/اختصاصی مرچنت')
-                    ->relationship('localProduct', 'name')
-                    ->searchable()
-                    ->preload()
-                    ->nullable(),
+                    ->required()
+                    ->getOptionLabelFromRecordUsing(fn ($record) => "{$record->storeProduct->product->name} | {$record->storeProduct->referenceStore->name} | {$record->storeProduct->ok_price} تومان")
+                    ->getSearchResultsUsing(fn (string $search) => \App\Models\MerchantProduct::whereHas('storeProduct.product', fn ($q) => $q->where('name', 'like', "%{$search}%"))
+                        ->orWhereHas('storeProduct.referenceStore', fn ($q) => $q->where('name', 'like', "%{$search}%"))
+                        ->with(['storeProduct.product', 'storeProduct.referenceStore'])
+                        ->limit(20)
+                        ->get()
+                        ->mapWithKeys(fn ($record) => [$record->id => "{$record->storeProduct->product->name} | {$record->storeProduct->referenceStore->name} | {$record->storeProduct->ok_price} تومان"])
+                        ->toArray())
+                    ->live()
+                    ->afterStateUpdated(function (?string $state, callable $set) {
+                        if ($state) {
+                            $merchantProduct = \App\Models\MerchantProduct::with('storeProduct.product', 'storeProduct.referenceStore')->find($state);
+                            if ($merchantProduct) {
+                                $set('unit_price', $merchantProduct->storeProduct->price);
+                                $set('unit_ok_price', $merchantProduct->storeProduct->ok_price);
+                            }
+                        }
+                    }),
 
                 Forms\Components\TextInput::make('quantity')
                     ->label('مقدار')
                     ->required()
                     ->numeric()
                     ->minValue(1)
-                    ->default(1),
+                    ->default(1)
+                    ->live(onBlur: true),
 
                 Forms\Components\TextInput::make('unit_price')
-                    ->label('قیمت واحد پایه')
+                    ->label('قیمت پایه')
                     ->required()
                     ->numeric()
                     ->prefix(' تومان')
-                    ->minValue(0),
+                    ->minValue(0)
+                    ->step(1)
+                    ->live(onBlur: true),
 
                 Forms\Components\TextInput::make('unit_ok_price')
-                    ->label('قیمت واحد با تخفیف')
+                    ->label('قیمت نهایی (قابل ویرایش)')
                     ->required()
                     ->numeric()
                     ->prefix(' تومان')
-                    ->minValue(0),
+                    ->minValue(0)
+                    ->step(1)
+                    ->live(onBlur: true),
 
                 Forms\Components\TextInput::make('discount_percent')
                     ->label('تخفیف (%)')
@@ -88,7 +85,8 @@ class ItemsRelationManager extends RelationManager
                     ->maxValue(100)
                     ->step(0.1)
                     ->default(0)
-                    ->suffix('%'),
+                    ->suffix('%')
+                    ->live(onBlur: true),
 
                 Forms\Components\TextInput::make('line_total')
                     ->label('مبلغ کل')

@@ -291,6 +291,9 @@ class LocalProductResource extends Resource
                     ->label('بدون بهای تمام‌شده')
                     ->query(fn (Builder $query) => $query->whereNull('cost_price')),
             ])
+            ->headerActions([
+                Tables\Actions\CreateAction::make(),
+            ])
             ->actions([
                 Tables\Actions\EditAction::make(),
                 Tables\Actions\Action::make('add_price_history')
