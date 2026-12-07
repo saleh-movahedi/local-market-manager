@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\MerchantResource\RelationManagers;
 
 use App\Models\MerchantProduct;
+use App\Models\StoreProduct;
 use Filament\Forms;
 use Filament\Forms\Form;
 use Filament\Resources\RelationManagers\RelationManager;
@@ -17,7 +18,7 @@ class MerchantProductsRelationManager extends RelationManager
 
     protected static ?string $recordTitleAttribute = 'name';
 
-    protected static ?string $title = 'محصولات مرچنت';
+    protected static ?string $title = 'محصولات فروشنده';
 
     protected static ?string $modelLabel = 'محصول';
 
@@ -27,71 +28,123 @@ class MerchantProductsRelationManager extends RelationManager
     {
         return $form
             ->schema([
-                Forms\Components\Select::make('store_product_id')
-                    ->label('محصول از فروشگاه مرجع')
-                    ->relationship('storeProduct', 'product.name')
-                    ->required()
-                    ->searchable()
-                    ->preload()
-                    ->getOptionLabelFromRecordUsing(fn ($record) => "{$record->product->name} | {$record->referenceStore->name} | {$record->ok_price} تومان")
-                    ->getSearchResultsUsing(function (string $search) {
-                        return \App\Models\StoreProduct::query()
-                            ->whereHas('product', fn ($q) => $q->where('name', 'like', "%{$search}%"))
-                            ->orWhereHas('referenceStore', fn ($q) => $q->where('name', 'like', "%{$search}%"))
-                            ->with(['product', 'referenceStore'])
-                            ->limit(20)
-                            ->get()
-                            ->mapWithKeys(fn ($record) => [$record->id => "{$record->product->name} | {$record->referenceStore->name} | {$record->ok_price} تومان"])
-                            ->toArray();
-                    })
-                    ->live()
-                    ->afterStateUpdated(function (?string $state, callable $set) {
-                        if ($state) {
-                            $storeProduct = \App\Models\StoreProduct::with('product', 'referenceStore')->find($state);
-                            if ($storeProduct) {
-                                $set('custom_price', $storeProduct->price);
-                                $set('custom_ok_price', $storeProduct->ok_price);
-                            }
-                        }
-                    }),
+                Forms\Components\Section::make('محصول')
+                    ->schema([
+                        Forms\Components\Select::make('reference_store_product_id')
+                            ->label('محصول از فروشگاه مرجع')
+                            ->relationship('referenceStoreProduct', 'product.name')
+                            ->searchable()
+                            ->preload()
+                            ->getOptionLabelFromRecordUsing(fn ($record) => "{$record->product->name} | {$record->referenceStore->name} | {$record->ok_price} تومان")
+                            ->getSearchResultsUsing(function (string $search) {
+                                return \App\Models\StoreProduct::query()
+                                    ->whereHas('product', fn ($q) => $q->where('name', 'like', "%{$search}%"))
+                                    ->orWhereHas('referenceStore', fn ($q) => $q->where('name', 'like', "%{$search}%"))
+                                    ->with(['product', 'referenceStore'])
+                                    ->limit(20)
+                                    ->get()
+                                    ->mapWithKeys(fn ($record) => [$record->id => "{$record->product->name} | {$record->referenceStore->name} | {$record->ok_price} تومان"])
+                                    ->toArray();
+                            })
+                            ->live()
+                            ->afterStateUpdated(function (?string $state, callable $set) {
+                                if ($state) {
+                                    $storeProduct = \App\Models\StoreProduct::with('product', 'referenceStore')->find($state);
+                                    if ($storeProduct) {
+                                        $set('price', $storeProduct->price);
+                                        $set('cost_price', $storeProduct->cost_price);
+                                        $set('custom_ok_price', $storeProduct->ok_price);
+                                        $set('custom_discount', $storeProduct->discount_percent ?? 0);
+                                    }
+                                }
+                            }),
 
-                Forms\Components\TextInput::make('quantity')
-                    ->label('موجودی')
-                    ->required()
-                    ->numeric()
-                    ->default(0),
+                        Forms\Components\TextInput::make('name')
+                            ->label('نام محصول')
+                            ->required()
+                            ->maxLength(255),
 
-                Forms\Components\TextInput::make('custom_price')
-                    ->label('قیمت پایه (از فروشگاه مرجع)')
-                    ->numeric()
-                    ->prefix(' تومان')
-                    ->disabled()
-                    ->dehydrated(false)
-                    ->step(1)
-                    ->formatStateUsing(fn ($state) => $state ? number_format($state, 0, '', ',') : null),
+                        Forms\Components\TextInput::make('sku')
+                            ->label('کد کالا')
+                            ->maxLength(100)
+                            ->unique(ignoreRecord: true),
 
-                Forms\Components\TextInput::make('custom_ok_price')
-                    ->label('قیمت نهایی (قابل ویرایش)')
-                    ->numeric()
-                    ->prefix(' تومان')
-                    ->required()
-                    ->step(1)
-                    ->formatStateUsing(fn ($state) => $state ? number_format($state, 0, '', ',') : null),
+                        Forms\Components\TextInput::make('barcode')
+                            ->label('بارکد')
+                            ->maxLength(100),
+                    ])->columns(2),
 
-                Forms\Components\TextInput::make('custom_discount')
-                    ->label('تخفیف (%)')
-                    ->numeric()
-                    ->suffix('%')
-                    ->minValue(0)
-                    ->maxValue(100)
-                    ->step(0.1)
-                    ->default(0),
+                Forms\Components\Section::make('قیمت و موجودی')
+                    ->schema([
+                        Forms\Components\TextInput::make('price')
+                            ->label('قیمت پایه (تومان)')
+                            ->numeric()
+                            ->required()
+                            ->prefix(' تومان')
+                            ->step(1)
+                            ->formatStateUsing(fn ($state) => $state ? number_format($state, 0, '', ',') : null),
 
-                Forms\Components\TextInput::make('margin_percent')
-                    ->label('حاشیه سود (%)')
-                    ->numeric()
-                    ->suffix('%')
-                    ->minValue(0),
+                        Forms\Components\TextInput::make('cost_price')
+                            ->label('بهای تمام‌شده (تومان)')
+                            ->numeric()
+                            ->prefix(' تومان')
+                            ->step(1)
+                            ->formatStateUsing(fn ($state) => $state ? number_format($state, 0, '', ',') : null),
+
+                        Forms\Components\TextInput::make('custom_ok_price')
+                            ->label('قیمت نهایی (تومان)')
+                            ->numeric()
+                            ->required()
+                            ->prefix(' تومان')
+                            ->step(1)
+                            ->formatStateUsing(fn ($state) => $state ? number_format($state, 0, '', ',') : null),
+
+                        Forms\Components\TextInput::make('custom_discount')
+                            ->label('تخفیف (%)')
+                            ->numeric()
+                            ->suffix('%')
+                            ->minValue(0)
+                            ->maxValue(100)
+                            ->step(0.1)
+                            ->default(0),
+
+                        Forms\Components\TextInput::make('quantity')
+                            ->label('موجودی')
+                            ->numeric()
+                            ->default(0)
+                            ->step(1),
+
+                        Forms\Components\Select::make('supply_status')
+                            ->label('وضعیت موجودی')
+                            ->options([
+                                'available' => 'موجود',
+                                'low' => 'کم موجود',
+                                'unavailable' => 'ناموجود',
+                            ])
+                            ->default('available'),
+
+                        Forms\Components\TextInput::make('max_order_limit')
+                            ->label('حداکثر تعداد سفارش')
+                            ->numeric()
+                            ->step(1),
+                    ])->columns(3),
+
+                Forms\Components\Section::make('توضیحات و عکس')
+                    ->schema([
+                        Forms\Components\Textarea::make('description')
+                            ->label('توضیحات')
+                            ->columnSpanFull()
+                            ->rows(3),
+
+                        Forms\Components\FileUpload::make('image_url')
+                            ->label('تصویر محصول')
+                            ->image()
+                            ->directory('merchant-products')
+                            ->imageResizeTargetWidth('800')
+                            ->imageResizeTargetHeight('800')
+                            ->imageResizeMode('contain')
+                            ->columnSpanFull(),
+                    ]),
             ]);
     }
 
@@ -100,52 +153,58 @@ class MerchantProductsRelationManager extends RelationManager
         return $table
             ->recordTitleAttribute('id')
             ->columns([
-                Tables\Columns\ImageColumn::make('storeProduct.product.thumbnail_url')
+                Tables\Columns\ImageColumn::make('image_url')
                     ->label('عکس')
                     ->size(40)
                     ->circular()
                     ->defaultImageUrl(url('/images/placeholder.png')),
 
-                Tables\Columns\TextColumn::make('storeProduct.product.name')
-                    ->label('محصول')
+                Tables\Columns\TextColumn::make('name')
+                    ->label('نام محصول')
                     ->searchable()
                     ->sortable()
                     ->limit(40)
                     ->wrap(),
 
-                Tables\Columns\TextColumn::make('storeProduct.referenceStore.name')
-                    ->label('فروشگاه مرجع')
+                Tables\Columns\TextColumn::make('sku')
+                    ->label('کد کالا')
                     ->searchable()
-                    ->sortable(),
+                    ->limit(30),
+
+                Tables\Columns\TextColumn::make('referenceStoreProduct.product.name')
+                    ->label('محصول مرجع')
+                    ->searchable()
+                    ->limit(40)
+                    ->wrap()
+                    ->placeholder('—'),
 
                 Tables\Columns\TextColumn::make('quantity')
                     ->label('موجودی')
                     ->numeric()
-                    ->sortable(),
-
-                Tables\Columns\TextColumn::make('custom_price')
-                    ->label('قیمت پایه')
                     ->sortable()
-                    ->formatStateUsing(fn ($state) => $state ? number_format($state, 0, '', ',') : '—'),
+                    ->alignCenter(),
+
+                Tables\Columns\TextColumn::make('supply_status')
+                    ->label('وضعیت')
+                    ->badge()
+                    ->formatStateUsing(fn (string $state): string => match ($state) {
+                        'available' => 'موجود',
+                        'low' => 'کم موجود',
+                        'unavailable' => 'ناموجود',
+                        default => $state,
+                    })
+                    ->colors([
+                        'success' => 'available',
+                        'warning' => 'low',
+                        'danger' => 'unavailable',
+                    ]),
 
                 Tables\Columns\TextColumn::make('custom_ok_price')
                     ->label('قیمت نهایی')
                     ->sortable()
                     ->weight('bold')
                     ->color('success')
-                    ->formatStateUsing(fn ($state) => number_format($state, 0, '', ',')),
-
-                Tables\Columns\TextColumn::make('custom_discount')
-                    ->label('تخفیف')
-                    ->suffix('%')
-                    ->sortable()
-                    ->alignCenter(),
-
-                Tables\Columns\TextColumn::make('margin_percent')
-                    ->label('حاشیه سود')
-                    ->suffix('%')
-                    ->sortable()
-                    ->alignCenter(),
+                    ->formatStateUsing(fn ($state) => $state ? number_format($state, 0, '', ',') : '—'),
             ])
             ->filters([
                 //
