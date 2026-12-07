@@ -19,7 +19,8 @@ class OrderResource extends Resource
 
     protected static ?string $navigationIcon = 'heroicon-o-shopping-bag';
 
-    protected static ?string $navigationGroup = 'مشتریان و سفارشات';
+    protected static ?string $navigationGroup = 'ستاد';
+    protected static ?int $navigationSort = 3;
 
     protected static ?string $navigationLabel = 'سفارشات';
 
