@@ -64,9 +64,9 @@ class OrderQuickStartWidget extends TableWidget
                                 ->default(false),
                         ])->columns(1),
                 ])
-                ->action(function (array $data, callable $get) {
+                ->action(function (array $data) {
                     $mobile = $data['mobile'];
-                    $customer = Customer::where('mobile', $data['mobile'])->first();
+                    $customer = Customer::where('mobile', $mobile)->first();
 
                     if ($customer) {
                         return redirect()->route('filament.admin.resources.customers.view', $customer);

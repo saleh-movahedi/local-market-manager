@@ -132,4 +132,12 @@ class CreateCustomer extends CreateRecord
     {
         return route('filament.admin.resources.customers.view', ['record' => $this->record]);
     }
+
+    protected function mutateFormDataBeforeCreate(array $data): array
+    {
+        if ($this->prefillMobile) {
+            $data['mobile'] = $this->prefillMobile;
+        }
+        return $data;
+    }
 }
