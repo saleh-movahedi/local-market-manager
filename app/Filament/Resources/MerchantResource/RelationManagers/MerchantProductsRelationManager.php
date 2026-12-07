@@ -67,14 +67,16 @@ class MerchantProductsRelationManager extends RelationManager
                     ->prefix(' تومان')
                     ->disabled()
                     ->dehydrated(false)
-                    ->step(1),
+                    ->step(1)
+                    ->formatStateUsing(fn ($state) => $state ? number_format($state, 0, '', ',') : null),
 
                 Forms\Components\TextInput::make('custom_ok_price')
                     ->label('قیمت نهایی (قابل ویرایش)')
                     ->numeric()
                     ->prefix(' تومان')
                     ->required()
-                    ->step(1),
+                    ->step(1)
+                    ->formatStateUsing(fn ($state) => $state ? number_format($state, 0, '', ',') : null),
 
                 Forms\Components\TextInput::make('custom_discount')
                     ->label('تخفیف (%)')

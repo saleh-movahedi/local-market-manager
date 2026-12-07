@@ -67,7 +67,8 @@ class ItemsRelationManager extends RelationManager
                     ->prefix(' تومان')
                     ->minValue(0)
                     ->step(1)
-                    ->live(onBlur: true),
+                    ->live(onBlur: true)
+                    ->formatStateUsing(fn ($state) => $state ? number_format($state, 0, '', ',') : null),
 
                 Forms\Components\TextInput::make('unit_ok_price')
                     ->label('قیمت نهایی (قابل ویرایش)')
@@ -76,7 +77,8 @@ class ItemsRelationManager extends RelationManager
                     ->prefix(' تومان')
                     ->minValue(0)
                     ->step(1)
-                    ->live(onBlur: true),
+                    ->live(onBlur: true)
+                    ->formatStateUsing(fn ($state) => $state ? number_format($state, 0, '', ',') : null),
 
                 Forms\Components\TextInput::make('discount_percent')
                     ->label('تخفیف (%)')
